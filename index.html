@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>水温図等提供画面（試作）</title>
+<style>
+body{margin:0;font-family:"Meiryo","Yu Gothic","Hiragino Sans",sans-serif;background:#f4f6f8;color:#1b2430;font-size:17px;line-height:1.6}
+header{background:#0b3d5c;color:#fff;padding:12px 16px}
+header h1{font-size:20px;margin:0;overflow-wrap:anywhere}
+header p{margin:2px 0 0;font-size:14px;opacity:.85}
+main{max-width:900px;margin:0 auto;padding:8px 16px 32px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.bar button{font-size:16px;padding:8px 12px;border:1px solid #9fb3c4;background:#fff;border-radius:6px;color:#1b2430;cursor:pointer}
+.bar select{font-size:16px;padding:8px;border:1px solid #9fb3c4;border-radius:6px;background:#fff;color:#1b2430}
+.bar button.on{background:#0b3d5c;color:#fff;border-color:#0b3d5c}
+a.ext{display:inline-block;font-size:16px;padding:8px 12px;border:1px solid #0b3d5c;border-radius:6px;color:#0b3d5c;background:#e8f1f7;text-decoration:none}
+button.home{background:#f4f6f8!important;color:#0b3d5c!important;border-style:dashed!important}
+.info,.card{background:#fff;border:1px solid #d5dde5;border-radius:8px;padding:10px 12px;margin:8px 0}
+.card h2{font-size:19px;margin:0 0 4px}
+.card h3{font-size:16px;margin:10px 0 2px}
+.card p{margin:4px 0}
+.card ul{margin:4px 0;padding-left:1.3em}
+.bar a.big{display:inline-block;font-size:18px;padding:12px 20px;border-radius:6px;background:#e8f1f7;color:#0b3d5c;border:1px solid #0b3d5c;text-decoration:none}
+.bar button.big{font-size:18px;padding:12px 20px;border:0;border-radius:6px;background:#0b3d5c;color:#fff;cursor:pointer}
+.card button.go{font-size:17px;padding:10px 16px;margin-top:8px;border:0;border-radius:6px;background:#0b3d5c;color:#fff;cursor:pointer}
+.when{font-size:20px;font-weight:bold}
+.warn{background:#fff3cd;border:1px solid #e0b400;border-radius:8px;padding:10px 12px;margin:8px 0;font-weight:bold}
+figure{margin:8px 0}
+figure img{width:100%;height:auto;display:block;background:#fff;border:1px solid #d5dde5}
+.missing{padding:40px 12px;text-align:center;background:#fff;border:1px dashed #9fb3c4}
+footer{font-size:14px;color:#4a5866;border-top:1px solid #d5dde5;margin-top:24px;padding-top:8px}
+footer p:empty{display:none}
+#lead{margin-top:6px}
+#lead:empty{display:none}
+.dnote{font-size:14px;color:#4a5866;align-self:center}
+figure a img{margin-bottom:8px}
+footer.disc ul{margin:4px 0;padding-left:1.3em}
+[hidden]{display:none!important}
+.cap{margin:14px 0 6px;font-size:15px;line-height:1.6}
+.notice{background:#e8f1f7;border:1px solid #0b3d5c;border-radius:8px;padding:10px 12px;margin:8px 0;white-space:pre-line}
+</style>
+</head>
+<body>
+<header><h1>水温図等提供画面（試作）</h1><p>ページ更新：2026年12月19日 11:09（日本時間）</p></header>
+<main>
+<div id="notices"></div>
+<section id="home">
+<div class="bar" id="homebtns"></div>
+<p>見たい図のボタンを押してください。図の画面の一番上の「はじめの画面」で、いつでもここへ戻れます。下に、それぞれの図の説明があります。</p>
+<div id="cards"></div>
+<p><a class="ext" id="homelink" target="_blank" rel="noopener"></a></p>
+</section>
+<section id="view" hidden>
+<div class="bar" id="srcs"></div>
+<div class="bar" id="prods"></div>
+<div class="info" id="empty" hidden>準備中です。</div>
+<div id="body">
+<div class="bar" id="rngs"></div>
+<div class="bar" id="kinds"></div>
+<div class="bar" id="times"></div>
+<div id="warn"></div>
+<div class="info"><div class="when" id="when"></div><div id="lead"></div></div>
+<figure id="fig"></figure>
+</div>
+<footer>
+<p id="kindtxt"></p><p id="note"></p><p id="kindnote"></p><p id="graphnote"></p>
+<p id="credit"></p>
+</footer>
+</section>
+<footer class="disc">
+
+<p><b>免責事項</b></p>
+<ul><li>本サイトの画像は外部データをもとに自動生成しています。データ元の配信状況等により更新が遅延・停止する場合があります。</li></ul>
+</footer>
+</main>
+<script>
+const D = {"sources": [{"label": "ひまわり", "button": "", "about": ["気象衛星ひまわりで測った海面の水温です。", "雲の下は測れないので、空白になります。", "浮魚礁の実測より低めに出ることがあります（特に冬から春）。そのため、浮魚礁に合わせた補正版も載せています。"], "credit": "本画像作成の入力に使用したひまわり8号海面水温は、宇宙航空研究開発機構（ＪＡＸＡ）の分野横断型プロダクト提供サービス(P-Tree)より提供を受けました。P-Tree が止まっている時刻は、ひまわり9号 海面水温（NOAA/NESDIS/STAR ACSPO、GHRSST L3C・0.02度。PO.DAAC・NOAA CoastWatch）で代わりに描いています（図の見出しに「NOAA」と出ます）。", "products": [{"title": "1日合成（補正版）", "about": "1日合成に、その日の浮魚礁の実測との差を平均して一律に足したものです。", "ready": true, "kind_text": "データ：ひまわり 1日合成（昼夜込み、補正版）", "note": "その日の浮魚礁（下甑島西沖3・黒島沖3）の実測との差を平均して、図全体に一律に足したものです。実測の無い日は補正していません（図のタイトルに書いてあります）。雲で見えない所は水温が出ません。", "tmode": "day", "history": [{"label": "12/19△", "when": "期間：12月18日10時〜12月19日10時（沿岸の取得率 47%）", "img": [{"suion": "img/hh/hist/2026121910_box3_suion.png?v=1797645667", "bw": "img/hh/hist/2026121910_box3_bw.png?v=1797645671", "color": "img/hh/hist/2026121910_box3_color.png?v=1797645674", "cold": "img/hh/hist/2026121910_box3_cold.png?v=1797645673", "shiome": "img/hh/hist/2026121910_box3_shiome.png?v=1797645664", "both": "img/hh/hist/2026121910_box3_both.png?v=1797645670"}, {"suion": "img/hh/hist/2026121910_kouiki_suion.png?v=1797645655", "bw": "img/hh/hist/2026121910_kouiki_bw.png?v=1797645657", "color": "img/hh/hist/2026121910_kouiki_color.png?v=1797645659", "cold": "img/hh/hist/2026121910_kouiki_cold.png?v=1797645659", "shiome": "img/hh/hist/2026121910_kouiki_shiome.png?v=1797645654", "both": "img/hh/hist/2026121910_kouiki_both.png?v=1797645656"}]}, {"label": "12/17○", "when": "期間：12月16日9時〜12月17日9時（沿岸の取得率 50%）", "img": [{"suion": "img/hh/hist/2026121709_box3_suion.png?v=1797645712", "bw": "img/hh/hist/2026121709_box3_bw.png?v=1797645714", "color": "img/hh/hist/2026121709_box3_color.png?v=1797645717", "cold": "img/hh/hist/2026121709_box3_cold.png?v=1797645715", "shiome": "img/hh/hist/2026121709_box3_shiome.png?v=1797645711", "both": "img/hh/hist/2026121709_box3_both.png?v=1797645713"}, {"suion": "img/hh/hist/2026121709_kouiki_suion.png?v=1797645701", "bw": "img/hh/hist/2026121709_kouiki_bw.png?v=1797645703", "color": "img/hh/hist/2026121709_kouiki_color.png?v=1797645707", "cold": "img/hh/hist/2026121709_kouiki_cold.png?v=1797645706", "shiome": "img/hh/hist/2026121709_kouiki_shiome.png?v=1797645700", "both": "img/hh/hist/2026121709_kouiki_both.png?v=1797645703"}]}, {"label": "12/16◎", "when": "期間：12月15日9時〜12月16日9時（沿岸の取得率 87%）", "img": [{"suion": "img/hh/hist/2026121609_box3_suion.png?v=1797645751", "bw": "img/hh/hist/2026121609_box3_bw.png?v=1797645754", "color": "img/hh/hist/2026121609_box3_color.png?v=1797645756", "cold": "img/hh/hist/2026121609_box3_cold.png?v=1797645755", "shiome": "img/hh/hist/2026121609_box3_shiome.png?v=1797645750", "both": "img/hh/hist/2026121609_box3_both.png?v=1797645753"}, {"suion": "img/hh/hist/2026121609_kouiki_suion.png?v=1797645741", "bw": "img/hh/hist/2026121609_kouiki_bw.png?v=1797645743", "color": "img/hh/hist/2026121609_kouiki_color.png?v=1797645746", "cold": "img/hh/hist/2026121609_kouiki_cold.png?v=1797645746", "shiome": "img/hh/hist/2026121609_kouiki_shiome.png?v=1797645740", "both": "img/hh/hist/2026121609_kouiki_both.png?v=1797645743"}]}, {"label": "12/13◎", "when": "期間：12月12日9時〜12月13日9時（沿岸の取得率 95%）", "img": [{"suion": "img/hh/hist/2026121309_box3_suion.png?v=1797645833", "bw": "img/hh/hist/2026121309_box3_bw.png?v=1797645836", "color": "img/hh/hist/2026121309_box3_color.png?v=1797645838", "cold": "img/hh/hist/2026121309_box3_cold.png?v=1797645837", "shiome": "img/hh/hist/2026121309_box3_shiome.png?v=1797645832", "both": "img/hh/hist/2026121309_box3_both.png?v=1797645835"}, {"suion": "img/hh/hist/2026121309_kouiki_suion.png?v=1797645822", "bw": "img/hh/hist/2026121309_kouiki_bw.png?v=1797645824", "color": "img/hh/hist/2026121309_kouiki_color.png?v=1797645828", "cold": "img/hh/hist/2026121309_kouiki_cold.png?v=1797645827", "shiome": "img/hh/hist/2026121309_kouiki_shiome.png?v=1797645821", "both": "img/hh/hist/2026121309_kouiki_both.png?v=1797645823"}]}, {"label": "12/8△", "when": "期間：12月7日4時〜12月8日4時（沿岸の取得率 31%）", "img": [{"suion": "img/hh/hist/2026120804_box3_suion.png?v=1796681048", "bw": "img/hh/hist/2026120804_box3_bw.png?v=1796681051", "color": "img/hh/hist/2026120804_box3_color.png?v=1796681054", "cold": "img/hh/hist/2026120804_box3_cold.png?v=1796681053", "shiome": "img/hh/hist/2026120804_box3_shiome.png?v=1796681046", "both": "img/hh/hist/2026120804_box3_both.png?v=1796681050"}, {"suion": "img/hh/hist/2026120804_kouiki_suion.png?v=1796681034", "bw": "img/hh/hist/2026120804_kouiki_bw.png?v=1796681037", "color": "img/hh/hist/2026120804_kouiki_color.png?v=1796681039", "cold": "img/hh/hist/2026120804_kouiki_cold.png?v=1796681038", "shiome": "img/hh/hist/2026120804_kouiki_shiome.png?v=1796681033", "both": "img/hh/hist/2026120804_kouiki_both.png?v=1796681036"}]}, {"label": "12/7◎", "when": "期間：12月6日9時〜12月7日9時（沿岸の取得率 81%）", "img": [{"suion": "img/hh/hist/2026120709_box3_suion.png?v=1796681106", "bw": "img/hh/hist/2026120709_box3_bw.png?v=1796681109", "color": "img/hh/hist/2026120709_box3_color.png?v=1796681112", "cold": "img/hh/hist/2026120709_box3_cold.png?v=1796681111", "shiome": "img/hh/hist/2026120709_box3_shiome.png?v=1796681104", "both": "img/hh/hist/2026120709_box3_both.png?v=1796681108"}, {"suion": "img/hh/hist/2026120709_kouiki_suion.png?v=1796681092", "bw": "img/hh/hist/2026120709_kouiki_bw.png?v=1796681094", "color": "img/hh/hist/2026120709_kouiki_color.png?v=1796681097", "cold": "img/hh/hist/2026120709_kouiki_cold.png?v=1796681096", "shiome": "img/hh/hist/2026120709_kouiki_shiome.png?v=1796681091", "both": "img/hh/hist/2026120709_kouiki_both.png?v=1796681093"}]}], "latest_mark": "", "kinds": [{"key": "suion", "label": "水温"}, {"key": "bw", "label": "白黒"}, {"key": "color", "label": "色だけ"}, {"key": "cold", "label": "冷水"}, {"key": "shiome", "label": "潮目"}, {"key": "both", "label": "複合"}], "ranges": [{"label": "沿岸", "when": "対象日：2026年12月18日", "warn": "", "images": {"suion": "img/hh/box3_suion.png?v=1797645674", "bw": "img/hh/box3_bw.png?v=1797645674", "color": "img/hh/box3_color.png?v=1797645674", "cold": "img/hh/box3_cold.png?v=1797645674", "shiome": "img/hh/box3_shiome.png?v=1797645674", "both": "img/hh/box3_both.png?v=1797645674"}, "graph": "下のグラフは、鹿児島県水産技術開発センターのホームページより黒島沖3および下甑3浮魚礁の値を取得して作成しています。実線が浮魚礁で計測した水温、点線がひまわりで計測した水温です。"}, {"label": "広域", "when": "対象日：2026年12月18日", "warn": "", "images": {"suion": "img/hh/kouiki_suion.png?v=1797645674", "bw": "img/hh/kouiki_bw.png?v=1797645674", "color": "img/hh/kouiki_color.png?v=1797645674", "cold": "img/hh/kouiki_cold.png?v=1797645674", "shiome": "img/hh/kouiki_shiome.png?v=1797645674", "both": "img/hh/kouiki_both.png?v=1797645674"}, "graph": ""}]}, {"title": "1日合成", "about": "一日分の観測を重ねた図です。雲の穴が少なくなります。前日の分が翌日以降に出ます。", "ready": true, "kind_text": "データ：ひまわり 1日合成（昼夜込み、補正なし）", "note": "一日分を重ねたので、1時間合成より雲の穴が少なくなります。雲で見えない所は水温が出ません。", "tmode": "day", "history": [{"label": "12/19△", "when": "期間：12月18日10時〜12月19日10時（沿岸の取得率 47%）", "img": [{"suion": "img/hd/hist/2026121910_box3_suion.png?v=1797645648", "bw": "img/hd/hist/2026121910_box3_bw.png?v=1797645651", "color": "img/hd/hist/2026121910_box3_color.png?v=1797645653", "cold": "img/hd/hist/2026121910_box3_cold.png?v=1797645652", "shiome": "img/hd/hist/2026121910_box3_shiome.png?v=1797645647", "both": "img/hd/hist/2026121910_box3_both.png?v=1797645650"}, {"suion": "img/hd/hist/2026121910_kouiki_suion.png?v=1797645639", "bw": "img/hd/hist/2026121910_kouiki_bw.png?v=1797645640", "color": "img/hd/hist/2026121910_kouiki_color.png?v=1797645643", "cold": "img/hd/hist/2026121910_kouiki_cold.png?v=1797645642", "shiome": "img/hd/hist/2026121910_kouiki_shiome.png?v=1797645638", "both": "img/hd/hist/2026121910_kouiki_both.png?v=1797645640"}]}, {"label": "12/17○", "when": "期間：12月16日9時〜12月17日9時（沿岸の取得率 50%）", "img": [{"suion": "img/hd/hist/2026121709_box3_suion.png?v=1797645694", "bw": "img/hd/hist/2026121709_box3_bw.png?v=1797645696", "color": "img/hd/hist/2026121709_box3_color.png?v=1797645698", "cold": "img/hd/hist/2026121709_box3_cold.png?v=1797645697", "shiome": "img/hd/hist/2026121709_box3_shiome.png?v=1797645692", "both": "img/hd/hist/2026121709_box3_both.png?v=1797645695"}, {"suion": "img/hd/hist/2026121709_kouiki_suion.png?v=1797645683", "bw": "img/hd/hist/2026121709_kouiki_bw.png?v=1797645685", "color": "img/hd/hist/2026121709_kouiki_color.png?v=1797645689", "cold": "img/hd/hist/2026121709_kouiki_cold.png?v=1797645688", "shiome": "img/hd/hist/2026121709_kouiki_shiome.png?v=1797645682", "both": "img/hd/hist/2026121709_kouiki_both.png?v=1797645684"}]}, {"label": "12/16◎", "when": "期間：12月15日9時〜12月16日9時（沿岸の取得率 87%）", "img": [{"suion": "img/hd/hist/2026121609_box3_suion.png?v=1797645734", "bw": "img/hd/hist/2026121609_box3_bw.png?v=1797645736", "color": "img/hd/hist/2026121609_box3_color.png?v=1797645739", "cold": "img/hd/hist/2026121609_box3_cold.png?v=1797645738", "shiome": "img/hd/hist/2026121609_box3_shiome.png?v=1797645733", "both": "img/hd/hist/2026121609_box3_both.png?v=1797645735"}, {"suion": "img/hd/hist/2026121609_kouiki_suion.png?v=1797645724", "bw": "img/hd/hist/2026121609_kouiki_bw.png?v=1797645727", "color": "img/hd/hist/2026121609_kouiki_color.png?v=1797645729", "cold": "img/hd/hist/2026121609_kouiki_cold.png?v=1797645728", "shiome": "img/hd/hist/2026121609_kouiki_shiome.png?v=1797645724", "both": "img/hd/hist/2026121609_kouiki_both.png?v=1797645726"}]}, {"label": "12/13◎", "when": "期間：12月12日9時〜12月13日9時（沿岸の取得率 95%）", "img": [{"suion": "img/hd/hist/2026121309_box3_suion.png?v=1797645814", "bw": "img/hd/hist/2026121309_box3_bw.png?v=1797645817", "color": "img/hd/hist/2026121309_box3_color.png?v=1797645820", "cold": "img/hd/hist/2026121309_box3_cold.png?v=1797645818", "shiome": "img/hd/hist/2026121309_box3_shiome.png?v=1797645813", "both": "img/hd/hist/2026121309_box3_both.png?v=1797645816"}, {"suion": "img/hd/hist/2026121309_kouiki_suion.png?v=1797645801", "bw": "img/hd/hist/2026121309_kouiki_bw.png?v=1797645804", "color": "img/hd/hist/2026121309_kouiki_color.png?v=1797645810", "cold": "img/hd/hist/2026121309_kouiki_cold.png?v=1797645809", "shiome": "img/hd/hist/2026121309_kouiki_shiome.png?v=1797645800", "both": "img/hd/hist/2026121309_kouiki_both.png?v=1797645803"}]}, {"label": "12/8△", "when": "期間：12月7日4時〜12月8日4時（沿岸の取得率 31%）", "img": [{"suion": "img/hd/hist/2026120804_box3_suion.png?v=1796681025", "bw": "img/hd/hist/2026120804_box3_bw.png?v=1796681028", "color": "img/hd/hist/2026120804_box3_color.png?v=1796681031", "cold": "img/hd/hist/2026120804_box3_cold.png?v=1796681030", "shiome": "img/hd/hist/2026120804_box3_shiome.png?v=1796681024", "both": "img/hd/hist/2026120804_box3_both.png?v=1796681027"}, {"suion": "img/hd/hist/2026120804_kouiki_suion.png?v=1796681012", "bw": "img/hd/hist/2026120804_kouiki_bw.png?v=1796681014", "color": "img/hd/hist/2026120804_kouiki_color.png?v=1796681017", "cold": "img/hd/hist/2026120804_kouiki_cold.png?v=1796681016", "shiome": "img/hd/hist/2026120804_kouiki_shiome.png?v=1796681011", "both": "img/hd/hist/2026120804_kouiki_both.png?v=1796681013"}]}, {"label": "12/7◎", "when": "期間：12月6日9時〜12月7日9時（沿岸の取得率 81%）", "img": [{"suion": "img/hd/hist/2026120709_box3_suion.png?v=1796681083", "bw": "img/hd/hist/2026120709_box3_bw.png?v=1796681086", "color": "img/hd/hist/2026120709_box3_color.png?v=1796681089", "cold": "img/hd/hist/2026120709_box3_cold.png?v=1796681088", "shiome": "img/hd/hist/2026120709_box3_shiome.png?v=1796681081", "both": "img/hd/hist/2026120709_box3_both.png?v=1796681085"}, {"suion": "img/hd/hist/2026120709_kouiki_suion.png?v=1796681069", "bw": "img/hd/hist/2026120709_kouiki_bw.png?v=1796681072", "color": "img/hd/hist/2026120709_kouiki_color.png?v=1796681074", "cold": "img/hd/hist/2026120709_kouiki_cold.png?v=1796681073", "shiome": "img/hd/hist/2026120709_kouiki_shiome.png?v=1796681068", "both": "img/hd/hist/2026120709_kouiki_both.png?v=1796681071"}]}], "latest_mark": "", "kinds": [{"key": "suion", "label": "水温"}, {"key": "bw", "label": "白黒"}, {"key": "color", "label": "色だけ"}, {"key": "cold", "label": "冷水"}, {"key": "shiome", "label": "潮目"}, {"key": "both", "label": "複合"}], "ranges": [{"label": "沿岸", "when": "対象日：2026年12月18日", "warn": "", "images": {"suion": "img/hd/box3_suion.png?v=1797645653", "bw": "img/hd/box3_bw.png?v=1797645653", "color": "img/hd/box3_color.png?v=1797645653", "cold": "img/hd/box3_cold.png?v=1797645653", "shiome": "img/hd/box3_shiome.png?v=1797645653", "both": "img/hd/box3_both.png?v=1797645653"}, "graph": "下のグラフは、鹿児島県水産技術開発センターのホームページより黒島沖3および下甑3浮魚礁の値を取得して作成しています。実線が浮魚礁で計測した水温、点線がひまわりで計測した水温です。"}, {"label": "広域", "when": "対象日：2026年12月18日", "warn": "", "images": {"suion": "img/hd/kouiki_suion.png?v=1797645653", "bw": "img/hd/kouiki_bw.png?v=1797645653", "color": "img/hd/kouiki_color.png?v=1797645653", "cold": "img/hd/kouiki_cold.png?v=1797645653", "shiome": "img/hd/kouiki_shiome.png?v=1797645653", "both": "img/hd/kouiki_both.png?v=1797645653"}, "graph": ""}]}, {"title": "1時間合成（補正版）", "about": "1時間合成に、その時刻にいちばん近い9時の浮魚礁の実測との差を平均して一律に足したものです。", "ready": true, "kind_text": "データ：ひまわり 1時間合成（補正版）", "note": "その時刻の前後24時間でいちばん近い9時の浮魚礁（下甑島西沖3・黒島沖3）の実測との差を平均して、図全体に一律に足したものです。実測の無いときは補正していません（図のタイトルに書いてあります）。雲で見えない所は水温が出ません。雲が多い時刻も図を作るので、全面が雲の時刻は空白の図になります（見出しに取得率が出ます）。過去の図は、沿岸の取得率が25%以上（△以上）の時刻を、新しいほうから24個までボタンで出します（7日前までさかのぼります）。雲が多くてそういう時刻が一つも無いときは、過去のボタンは出ず、「最新」だけになります。", "tmode": "hour", "history": [{"label": "16日1時△", "when": "2026年12月16日 1時（日本時間）の図（沿岸の取得率 27%）", "img": [{"suion": "img/h1h/hist/2026121601_box3_suion.png?v=1797371962"}, {"suion": "img/h1h/hist/2026121601_kouiki_suion.png?v=1797371958"}]}, {"label": "16日0時△", "when": "2026年12月16日 0時（日本時間）の図（沿岸の取得率 25%）", "img": [{"suion": "img/h1h/hist/2026121600_box3_suion.png?v=1797371955"}, {"suion": "img/h1h/hist/2026121600_kouiki_suion.png?v=1797371948"}]}], "latest_mark": "", "kinds": [{"key": "suion", "label": "水温"}], "ranges": [{"label": "沿岸", "when": "2026年12月17日 6時（日本時間）の図", "warn": "最新の図は約53時間前のものである。更新が止まっている。", "images": {"suion": "img/h1h/box3_suion.png?v=1797461707"}, "graph": "下のグラフは、鹿児島県水産技術開発センターのホームページより黒島沖3および下甑3浮魚礁の値を取得して作成しています。実線が浮魚礁で計測した水温、点線又は点がひまわりで計測した水温です。"}, {"label": "広域", "when": "2026年12月17日 6時（日本時間）の図", "warn": "最新の図は約53時間前のものである。更新が止まっている。", "images": {"suion": "img/h1h/kouiki_suion.png?v=1797461707"}, "graph": ""}]}, {"title": "1時間合成", "about": "1時間ごとの図です。その時刻の海が見られますが、雲の穴は多くなります。1時間あまり遅れて出ます。", "ready": true, "kind_text": "データ：ひまわり 1時間合成（補正なし）", "note": "雲で見えない所は水温が出ません。雲が多い時刻も図を作るので、全面が雲の時刻は空白の図になります（見出しに取得率が出ます）。過去の図は、沿岸の取得率が25%以上（△以上）の時刻を、新しいほうから24個までボタンで出します（7日前までさかのぼります）。雲が多くてそういう時刻が一つも無いときは、過去のボタンは出ず、「最新」だけになります。", "tmode": "hour", "history": [{"label": "16日1時△", "when": "2026年12月16日 1時（日本時間）の図（沿岸の取得率 27%）", "img": [{"suion": "img/h1/hist/2026121601_box3_suion.png?v=1797371917"}, {"suion": "img/h1/hist/2026121601_kouiki_suion.png?v=1797371914"}]}, {"label": "16日0時△", "when": "2026年12月16日 0時（日本時間）の図（沿岸の取得率 25%）", "img": [{"suion": "img/h1/hist/2026121600_box3_suion.png?v=1797371903"}, {"suion": "img/h1/hist/2026121600_kouiki_suion.png?v=1797371811"}]}], "latest_mark": "", "kinds": [{"key": "suion", "label": "水温"}], "ranges": [{"label": "沿岸", "when": "2026年12月17日 6時（日本時間）の図", "warn": "最新の図は約53時間前のものである。更新が止まっている。", "images": {"suion": "img/h1/box3_suion.png?v=1797461675"}, "graph": "下のグラフは、鹿児島県水産技術開発センターのホームページより黒島沖3および下甑3浮魚礁の値を取得して作成しています。実線が浮魚礁で計測した水温、点線又は点がひまわりで計測した水温です。"}, {"label": "広域", "when": "2026年12月17日 6時（日本時間）の図", "warn": "最新の図は約53時間前のものである。更新が止まっている。", "images": {"suion": "img/h1/kouiki_suion.png?v=1797461675"}, "graph": ""}]}], "kinds": [{"key": "suion", "label": "水温", "note": "色と等温線で水温を表した図です。"}, {"key": "bw", "label": "白黒", "note": "色を使わない図です。"}, {"key": "color", "label": "色だけ", "note": "色のみで水温を表した図です。"}, {"key": "cold", "label": "冷水", "note": "周りと比べて水温が低くなっているところに印をつけています。"}, {"key": "shiome", "label": "潮目", "note": "水温差が大きい所（潮目候補）を示した図です。"}, {"key": "both", "label": "複合", "note": "潮目候補図と水温図を合わせたものです。"}]}, {"label": "実測水温等", "button": "実測水温等", "about": ["浮魚礁とフェリーで実際に測った水温と流れです。測った所の値なので確かですが、点でしか分かりません。ひまわりの水温図と重ねて、面の様子と合わせて見られます。"], "credit": "実測：鹿児島県水産技術開発センターの公開情報より加工、水温図：ひまわり8号・9号（JAXA P-Tree）。潮位：気象庁「潮位観測情報」（海上保安庁の験潮所を含む）、海上保安庁「験潮記録」、日本海洋データセンターの潮位データを加工して作成。気圧：気象庁「過去の気象データ」「アメダス」。本画像作成の入力に使用したひまわり8号海面水温は、宇宙航空研究開発機構（ＪＡＸＡ）の分野横断型プロダクト提供サービス(P-Tree)より提供を受けました。P-Tree が止まっている時刻は、ひまわり9号 海面水温（NOAA/NESDIS/STAR ACSPO、GHRSST L3C・0.02度。PO.DAAC・NOAA CoastWatch）で代わりに描いています（図の見出しに「NOAA」と出ます）。", "products": [{"title": "ひまわりと重ねる", "about": "ひまわり（補正版）の水温図に実測の点と流れを重ね、下に地点ごとの30日の変化を並べた図です。過去7日を選べます。", "ready": true, "mode": "stack", "kind_text": "", "note": "", "lead": "浮魚礁とフェリーで測った水温と流れを、ひまわりの水温図に重ねています。丸の色と数字が実測です。下へ進むと、地点ごとの30日の変化と、ひまわりとの差が見られます。", "warn": "", "datenote": "ひまわりは「1日合成（補正版）」と同じ合成です。実測は、その期間の終わりの日の前後1日以内に測った値です。", "entries": [{"label": "最新", "when": "期間：12月18日10時〜12月19日10時", "imgs": ["img/js2/latest_jissoku_hima.png?v=1797646113", "img/js2/latest_jissoku_point_30d.png?v=1797646121"]}, {"label": "12/17", "when": "期間：12月16日9時〜12月17日9時", "imgs": ["img/js2/20261217_jissoku_hima.png?v=1797646131", "img/js2/20261217_jissoku_point_30d.png?v=1797646140"]}, {"label": "12/16", "when": "期間：12月15日9時〜12月16日9時", "imgs": ["img/js2/20261216_jissoku_hima.png?v=1797464981", "img/js2/20261216_jissoku_point_30d.png?v=1797464989"]}, {"label": "12/14", "when": "期間：12月13日9時〜12月14日9時", "imgs": ["img/js2/20261214_jissoku_hima.png?v=1797464997", "img/js2/20261214_jissoku_point_30d.png?v=1797465005"]}, {"label": "12/13", "when": "期間：12月12日9時〜12月13日9時", "imgs": ["img/js2/20261213_jissoku_hima.png?v=1797465012", "img/js2/20261213_jissoku_point_30d.png?v=1797465020"]}], "kinds": [], "ranges": []}, {"title": "水温の一覧", "about": "7か所の実測水温の直近30日と、潮位から見た黒潮の様子の図です（最新だけ）。", "ready": true, "mode": "stack", "kind_text": "", "note": "", "lead": "7か所の実測水温の直近30日です。上が西の海（熊毛に届く前）、下が熊毛の近くです。暖かい水がどこまで来ているかを見るのに使えます。その下の2枚は、潮位と実測から見た黒潮の様子です。上はトカラ海峡の流軸と大隅海峡の流れ、下は種子島東岸に黒潮系の暖かい水がどれだけ寄っているかを示します。試行中です。", "warn": "種子島東岸の図の最新の値は12月15日のものである。", "datenote": "", "entries": [{"label": "最新", "when": "作成：2026年12月19日 11時08分", "imgs": ["img/js1/jissoku_30d.png?v=1797646105", "img/js1/kpi_30d.png?v=1797639326", "img/js1/tane_30d.png?v=1797645437"]}], "kinds": [], "ranges": []}], "kinds": []}, {"label": "黒潮流軸", "button": "黒潮流軸", "about": ["海上保安庁の海洋速報が示す黒潮の帯と流軸、海洋モデルの流れの予報、潮位から推した流軸の緯度をもとに、黒潮が今どう流れ、種子島・屋久島・トカラ・大隅海峡のまわりで何が起きているかを見るページです（試作中）。"], "credit": "黒潮流軸：海上保安庁「海洋速報＆海流推測図」、海洋モデル：E.U. Copernicus Marine Service。潮位：気象庁「潮位観測情報」（海上保安庁の験潮所を含む）、海上保安庁「験潮記録」、日本海洋データセンターの潮位データを加工して作成。", "products": [{"title": "黒潮流軸", "about": "種子島まわりの流れ（今日と予報）、黒潮の帯と流軸、この1か月の変化、広い範囲の流れの図です（最新だけ）。", "ready": true, "mode": "stack", "kind_text": "", "note": "", "lead": "一番上は、種子島・屋久島のまわりで黒潮が今日どう流れ、この先どう動きそうかの図です。その下に、海上保安庁の海洋速報が示す黒潮全体の帯と流軸、この1か月の変化、広い範囲の流れの予報を並べています。試作中です。", "warn": "", "datenote": "", "entries": [{"label": "最新", "when": "作成：2026年12月19日 9時17分", "imgs": ["img/js3/kuroshio_cmems_zoom.png?v=1797639451", "img/js3/kuroshio_map.png?v=1797639426", "img/js3/kuroshio_graph.png?v=1797639426", "img/js3/kuroshio_cmems.png?v=1797639437"], "caps": ["種子島・屋久島・トカラ・大隅海峡のまわりの、水深200mの流れです（海洋モデル、E.U. Copernicus Marine Service）。左が今日、右が予報の一番先の日（7〜9日先）で、黒潮がこの先どう動きそうかの目安になります。赤い線は海上保安庁の海洋速報の黒潮の帯の縁、黒い点は流軸です。緑の塗りは流れが秒速0.8m以上の所で、海上保安庁の流軸と最もよく合います。丸い矢印は渦の回る向きで、赤（高）は時計回りの暖水渦、青（低）は反時計回りの冷水渦です。海洋モデルの値で、実測では確かめていません。", "上は、台湾の東から房総沖までの黒潮の帯（薄い橙）と、経度1度ごとの流軸（黒い点）です。薄い線は前の6号分で、帯の動きが分かります。下は種子島周りの拡大です。◆は、トカラ海峡（東経130度）の流軸の緯度を潮位から推したものです。大隅海峡の矢印は、東へ抜ける流れが平年より強いと東向き、弱いと西向きです（実際の流れはいつも東向きで、弱まるだけです）。坂井の矢印は、種子島東岸の潮位が平年より高い（暖かい水が寄っている）と西向き、低いと東向きです。色は、赤が高い、灰が並、青が低いです。", "この1か月の、トカラ海峡の流軸の緯度（潮位から推した値・平年値・海上保安庁の東経130度）、大隅海峡の潮位差、坂井の潮位の、平年との差です。白抜きは、まだ値が変わりうる日です。", "一番上の図と同じ水深200mの流れを、広い範囲で見たものです。左が今日、右が予報の一番先の日です。緑の塗りと丸い矢印の意味は一番上の図と同じです。モデルの値で、実測では確かめていません。"]}], "kinds": [], "ranges": []}], "kinds": []}], "links": [{"label": "海況日報（鹿児島水技）", "url": "https://kagoshima.suigi.jp/websatelite/jafic/D13.pdf", "about": ["鹿児島県水産技術開発センターのホームページで公開されている海況日報（PDF）です。押すとそのページが開きます。"]}], "shiome": "水温差が大きい箇所を潮目候補として記載しています。これが線状につながっている箇所を参考にしてください。点が分散している箇所は雲等でデータがつながらない箇所なので、参考にしないでください。", "notices": [{"kind": "warn", "text": "ひまわりのデータ元（JAXA P-Tree）から、12月17日6時の分を最後に、新しいデータを取れていません。データ元の点検や通信の不具合などが考えられます。取れるようになれば自動で元に戻ります。"}], "built": 1797646146560, "stale_hours": 3, "suigi_name": "鹿児島県水産技術開発センターのホームページ", "suigi_url": "https://kagoshima.suigi.jp/", "suigi_btn": "水産技術開発センター"};
+(function () {   // 一番上の知らせ：本人のお知らせ、データ元から取れていない知らせ、ページが古い知らせ
+  const box = document.getElementById("notices"); if (!box) return;
+  const add = (cls, txt) => { const d = document.createElement("div"); d.className = cls; d.textContent = txt; box.appendChild(d); };
+  (D.notices || []).forEach(n => add(n.kind === "notice" ? "notice" : "warn", n.text));
+  const h = (Date.now() - D.built) / 3600000;
+  if (D.built && h >= D.stale_hours) add("warn", "このページは約" + Math.floor(h) + "時間、更新されていません。図は古いままです。");
+})();
+let a = 0, p = 0, r = 0, k = 0, t = 0;   // t：0＝最新、1〜＝過去（新しい順）
+const $ = id => document.getElementById(id);
+function track(path) {   // 押された画面を GoatCounter に一件数える（入っていなければ何もしない）
+  try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: path, title: path, event: true}); } catch (e) {}
+}
+function btns(id, items, cur, fn) {
+  const el = $(id); el.innerHTML = "";
+  items.forEach((t, i) => {
+    const b = document.createElement("button"); b.textContent = t;
+    if (i === cur) b.className = "on";
+    b.onclick = () => fn(i); el.appendChild(b);
+  });
+  return el;
+}
+function ext() {
+  const l = document.createElement("a"); l.className = "ext"; l.href = D.suigi_url;
+  l.target = "_blank"; l.rel = "noopener"; l.textContent = D.suigi_btn; return l;
+}
+function linkBtn(l, cls) {   // 外のページへのボタン（別のタブで開く）
+  const e = document.createElement("a"); e.className = cls; e.href = l.url; e.textContent = l.label;
+  e.target = "_blank"; e.rel = "noopener"; e.onclick = () => track("リンク/" + l.label); return e;
+}
+function add(el, tag, text) { const e = document.createElement(tag); e.textContent = text; el.appendChild(e); return e; }
+function home() {
+  $("home").hidden = false; $("view").hidden = true;
+  const hb = $("homebtns"); hb.innerHTML = "";
+  D.sources.forEach((s, i) => {
+    const b = add(hb, "button", s.button || (s.label + "水温図")); b.className = "big";
+    b.onclick = () => { a = i; p = 0; view(); window.scrollTo(0, 0); };
+  });
+  D.links.forEach(l => hb.appendChild(linkBtn(l, "big")));
+  const c = $("cards"); c.innerHTML = "";
+  D.sources.forEach((s, i) => {
+    const d = document.createElement("div"); d.className = "card";
+    add(d, "h2", s.label);
+    s.about.forEach(t => add(d, "p", t));
+    if (s.products.length) {
+      add(d, "h3", "図の作り方");
+      const u = add(d, "ul", "");
+      s.products.forEach(x => add(u, "li", x.title + (x.ready ? "" : "（準備中）") + "：" + x.about));
+      if (s.kinds.length) {
+        add(d, "h3", "図の種類");
+        const v = add(d, "ul", "");
+        s.kinds.forEach(x => add(v, "li", x.note ? x.label + "：" + x.note : x.label));
+        add(d, "p", "沿岸の図には、下に浮魚礁の水温のグラフが付きます。");
+      }
+    } else {
+      add(d, "p", "準備中です。");
+    }
+    c.appendChild(d);
+  });
+  D.links.forEach(l => {
+    const d = document.createElement("div"); d.className = "card";
+    add(d, "h2", l.label);
+    l.about.forEach(t => add(d, "p", t));
+    c.appendChild(d);
+  });
+  $("homelink").href = D.suigi_url; $("homelink").textContent = D.suigi_name;
+}
+function timeBar(prod, hist) {   // 過去の図の切り替え。1日合成は日付のボタン、1時間合成は ◀ ▶ と時刻の選び欄
+  const el = $("times"); el.innerHTML = "";
+  if (!hist.length && prod.tmode !== "hour") return;
+  // 1日合成も1時間合成も、日付・時刻のボタン。印は沿岸（BOX3）の取得率（◎75%以上 ○50% △25% ×それ未満）
+  btns("times", ["最新" + (prod.latest_mark || "")].concat(hist.map(x => x.label)), t, i => { t = i; view(); });
+  const n = document.createElement("span"); n.className = "dnote";
+  n.textContent = (prod.tmode === "hour" && !hist.length)
+      ? "この7日間は、沿岸の取得率が25%以上の時刻が無いので、過去の図は無く「最新」だけです（雲が多いため）。"
+      : "印は沿岸の水温の取得率（◎75%以上 ○50%以上 △25%以上）。25%未満（×）の" + (prod.tmode === "hour" ? "時刻" : "日") + "は、雲が多いので出していません。";
+  el.appendChild(n);
+}
+function viewStack(src, prod) {   // 実測水温：縦に並べた図。範囲・種類は無く、日付のボタンだけ
+  const ok = prod.ready;
+  const e = ok ? prod.entries[Math.min(t, prod.entries.length - 1)] : null;
+  track([src.label, prod.title, e ? e.label : "準備中"].join("/"));
+  $("rngs").innerHTML = ""; $("kinds").innerHTML = ""; $("times").innerHTML = "";
+  ["kindtxt", "note", "kindnote", "graphnote"].forEach(id => { $(id).textContent = ""; });
+  $("credit").textContent = src.credit;
+  $("empty").hidden = ok; $("body").hidden = !ok;
+  if (!ok) return;
+  if (prod.entries.length > 1) {
+    btns("times", prod.entries.map(x => x.label), t, i => { t = i; view(); });
+    if (prod.datenote) { const n = document.createElement("span"); n.className = "dnote"; n.textContent = prod.datenote; $("times").appendChild(n); }
+  }
+  $("when").textContent = e.when;
+  $("lead").textContent = prod.lead;
+  const w = $("warn"); w.innerHTML = "";
+  if (prod.warn && t === 0) { const d = document.createElement("div"); d.className = "warn"; d.textContent = prod.warn; w.appendChild(d); }
+  // 図を押すと元の大きさで別のタブに開く（拡大して見るため）
+  const fg = $("fig"); fg.innerHTML = "";
+  e.imgs.forEach((u, i) => {   // 図ごとの説明があれば図の上に出す
+    if (e.caps && e.caps[i]) { const c = document.createElement("p"); c.className = "cap"; c.textContent = e.caps[i]; fg.appendChild(c); }
+    const an = document.createElement("a"); an.href = u; an.target = "_blank"; an.rel = "noopener";
+    const im = document.createElement("img"); im.src = u; im.alt = ""; an.appendChild(im); fg.appendChild(an);
+  });
+}
+function view() {
+  $("home").hidden = true; $("view").hidden = false;
+  const src = D.sources[a];
+  const sb = btns("srcs", src ? D.sources.map(x => x.label) : [], a, i => { a = i; p = 0; view(); });
+  const hb = document.createElement("button"); hb.textContent = "はじめの画面"; hb.className = "home";
+  hb.onclick = () => { home(); track("はじめの画面"); window.scrollTo(0, 0); }; sb.insertBefore(hb, sb.firstChild);
+  D.links.forEach(l => sb.appendChild(linkBtn(l, "ext")));
+  if (src.products.length > 1) btns("prods", src.products.map(x => x.title), p, i => { p = i; t = 0; view(); });
+  else $("prods").innerHTML = "";
+  if (src.products[p] && src.products[p].mode === "stack") return viewStack(src, src.products[p]);
+  const prod = src.products[p] && src.products[p].ready ? src.products[p] : null;
+  // 画面が切り替わるたびに「データ/作り方/範囲/種類」で一件数える（view はボタンからしか呼ばれない）
+  track(prod ? [src.label, prod.title, prod.ranges[r] ? prod.ranges[r].label : "", (prod.kinds[k] || prod.kinds[0]).label].join("/") + (t ? "/過去" : "")
+             : src.label + "/準備中");
+  $("times").innerHTML = "";
+  $("empty").hidden = !!prod; $("body").hidden = !prod;
+  ["kindtxt", "note", "kindnote", "graphnote"].forEach(id => { $(id).textContent = ""; });
+  $("credit").textContent = src.credit;
+  $("lead").textContent = "";
+  if (!prod) return;
+  if (k >= prod.kinds.length) k = 0;
+  const rg = prod.ranges[r];
+  btns("rngs", prod.ranges.map(x => x.label), r, i => { r = i; view(); });
+  btns("kinds", prod.kinds.map(x => x.label), k, i => { k = i; view(); });
+  const hist = prod.history || [];
+  if (t > hist.length) t = 0;
+  timeBar(prod, hist);
+  const hh = t ? hist[t - 1] : null;
+  $("when").textContent = hh ? hh.when : rg.when;
+  $("kindtxt").textContent = prod.kind_text;
+  $("note").textContent = prod.note;
+  $("kindnote").textContent = prod.kinds[k].key === "shiome" ? D.shiome : "";
+  const g = $("graphnote");
+  if (rg.graph) {
+    const n = D.suigi_name, at = rg.graph.indexOf(n);
+    if (at < 0) g.textContent = rg.graph;
+    else {
+      const l = document.createElement("a"); l.href = D.suigi_url; l.textContent = n;
+      l.target = "_blank"; l.rel = "noopener";
+      g.append(rg.graph.slice(0, at), l, rg.graph.slice(at + n.length));
+    }
+  }
+  const w = $("warn"); w.innerHTML = "";
+  if (rg.warn && !hh) { const d = document.createElement("div"); d.className = "warn"; d.textContent = rg.warn; w.appendChild(d); }
+  const im = (hh ? (hh.img[r] || {}) : rg.images)[prod.kinds[k].key];
+  $("fig").innerHTML = im ? '<img src="' + im + '" alt="">' : '<div class="missing">この図は今ない</div>';
+}
+home();
+</script>
+
+</body>
+</html>
